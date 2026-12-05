@@ -2,7 +2,10 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Pixel Run</title>
 <style>
 html,body{margin:0;height:100%;background:#0b0b14;overflow:hidden;font-family:monospace}
@@ -13,6 +16,13 @@ canvas{flex:1;min-height:0;width:100%;object-fit:contain;image-rendering:pixelat
 #touch button{width:42px;height:48px;padding:0;font-size:22px;border:2px solid #fff6;border-radius:10px;background:#ffffff22;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
 #fs{display:none;position:fixed;right:6px;top:34px;width:34px;height:34px;padding:5px;box-sizing:border-box;border:1px solid #ffffff55;border-radius:8px;background:#00000066;cursor:pointer;z-index:5}
 #fs svg{width:100%;height:100%;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+body.cheia #wrap{position:fixed;left:0;top:0;width:100%;height:100%;background:#0b0b14}
+@media (orientation:portrait){
+body.cheia #wrap{left:100%;width:100vh;width:100dvh;height:100vw;height:100dvw;transform-origin:0 0;transform:rotate(90deg)}
+body.cheia #fs{top:auto;bottom:6px;right:auto;left:6px;transform:rotate(90deg);opacity:.7}
+}
+body.cheia #touch{position:absolute;left:0;bottom:0;box-sizing:border-box;padding:6px 40px;opacity:.7}
+#aviso{pointer-events:none}
 </style>
 </head>
 <body>
@@ -572,13 +582,14 @@ requestAnimationFrame(loop);
 (()=>{
 const b=document.getElementById('fs'),d=document.documentElement;
 b.style.display='block';
+// sem API de tela cheia (iPhone): o jogo ocupa a janela toda, deitado
 const aviso=()=>{
-  let a=document.getElementById('aviso');
-  if(!a){a=document.createElement('div');a.id='aviso';
-    a.style.cssText='position:fixed;left:8px;right:8px;bottom:70px;padding:8px;background:#000d;color:#fff;font:13px monospace;text-align:center;z-index:9';
-    document.body.appendChild(a);}
-  a.textContent='Tela cheia bloqueada por esta página. Abra o jogo pelo link direto.';
-  a.style.display='block';setTimeout(()=>a.style.display='none',4000);
+  const on=document.body.classList.toggle('cheia');
+  if(!on||navigator.standalone)return;
+  const a=document.createElement('div');a.id='aviso';
+  a.style.cssText='position:fixed;left:10%;right:10%;top:40%;padding:10px;background:#000d;color:#fff;font:13px monospace;text-align:center;z-index:9';
+  a.textContent=window.top!==window?'Abra o jogo pelo link direto.':'Vire o celular. Para sumir com as barras: Compartilhar > Adicionar à Tela de Início.';
+  document.body.appendChild(a);setTimeout(()=>a.remove(),5000);
 };
 b.addEventListener('click',e=>{
   e.preventDefault();b.blur();
