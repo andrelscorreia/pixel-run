@@ -3,9 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Pixel Run</title>
 <style>
 html,body{margin:0;height:100%;background:#0b0b14;overflow:hidden;font-family:monospace}
@@ -14,18 +11,18 @@ canvas{flex:1;min-height:0;width:100%;object-fit:contain;image-rendering:pixelat
 #touch{display:none;width:100%;justify-content:space-between;padding:6px 10px;box-sizing:border-box}
 #touch .g{display:flex;gap:5px}
 #touch button{width:42px;height:48px;padding:0;font-size:22px;border:2px solid #fff6;border-radius:10px;background:#ffffff22;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
-#fs{display:none;position:fixed;right:6px;top:34px;width:34px;height:34px;padding:5px;box-sizing:border-box;border:1px solid #ffffff55;border-radius:8px;background:#00000066;cursor:pointer;z-index:5}
+#wrap{position:relative;width:100%;max-width:177.78vh;aspect-ratio:16/9;height:auto;margin:0 auto}
+canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+#touch{position:absolute;left:0;bottom:0;padding:1.5%;opacity:.65;pointer-events:none}
+#touch .g{gap:1vw}
+#touch button{pointer-events:auto;width:9vw;max-width:48px;height:9vw;max-height:48px;font-size:min(4vw,22px)}
+#fs{position:absolute;right:1.5%;top:1.5%;width:max(34px,6vw);height:max(34px,6vw);max-width:52px;max-height:52px;padding:6px;box-sizing:border-box;border:1px solid #ffffff66;border-radius:8px;background:#00000066;cursor:pointer;z-index:5}
 #fs svg{width:100%;height:100%;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-body.cheia #wrap{position:fixed;left:0;top:0;width:100%;height:100%;background:#0b0b14}
-@media (orientation:portrait){
-body.cheia #wrap{left:100%;width:100vh;width:100dvh;height:100vw;height:100dvw;transform-origin:0 0;transform:rotate(90deg)}
-body.cheia #fs{top:auto;bottom:6px;right:auto;left:6px;transform:rotate(90deg);opacity:.7}
-}
-body.cheia #touch{position:absolute;left:0;bottom:0;box-sizing:border-box;padding:6px 40px;opacity:.7}
-#aviso{pointer-events:none}
-html,body{position:fixed;inset:0;width:100%;height:100%;background:#0b0b14}
-#fs{right:calc(6px + env(safe-area-inset-right))}
-@media (orientation:landscape) and (pointer:coarse){#touch{position:absolute;left:0;bottom:0;box-sizing:border-box;padding:6px 24px;opacity:.7}}
+#touch{padding:1.5%}
+#touch .g{gap:1.2vw}
+#touch button{width:12vw;max-width:76px;height:12vw;max-height:76px;font-size:min(5.5vw,32px);border-radius:14px}
+body.cheia #wrap{position:fixed;max-width:none;aspect-ratio:auto;margin:0;transform-origin:0 0}
+body.cheia.gira #wrap{transform:rotate(90deg)}
 </style>
 </head>
 <body>
@@ -35,8 +32,8 @@ html,body{position:fixed;inset:0;width:100%;height:100%;background:#0b0b14}
     <div class="g"><button id="bl">&#9664;</button><button id="br">&#9654;</button></div>
     <div class="g"><button id="bd" title="Montar ou descer">&#9660;</button><button id="bf" title="Atirar">X</button><button id="bj">&#9650;</button><button id="bp" title="Pausa">II</button><button id="bm" title="Som">&#9834;</button></div>
   </div>
+  <button id="fs" tabindex="-1" title="Tela cheia" aria-label="Tela cheia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </div>
-<button id="fs" tabindex="-1" title="Tela cheia" aria-label="Tela cheia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 <script>
 (()=>{
 "use strict";
@@ -583,49 +580,36 @@ requestAnimationFrame(loop);
 </script>
 <script>
 (()=>{
-const b=document.getElementById('fs'),d=document.documentElement;
-b.style.display='block';
-// sem API de tela cheia (iPhone): o jogo ocupa a janela toda, deitado
-const aviso=()=>{
-  const on=document.body.classList.toggle('cheia');
-  if(!on||navigator.standalone)return;
-  const a=document.createElement('div');a.id='aviso';
-  a.style.cssText='position:fixed;left:10%;right:10%;top:40%;padding:10px;background:#000d;color:#fff;font:13px monospace;text-align:center;z-index:9';
-  a.textContent=window.top!==window?'Abra o jogo pelo link direto.':'Vire o celular. Para sumir com as barras: Compartilhar > Adicionar à Tela de Início.';
-  document.body.appendChild(a);setTimeout(()=>a.remove(),5000);
-};
-b.addEventListener('click',e=>{
-  e.preventDefault();b.blur();
-  try{
-    if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return;}
-    const req=d.requestFullscreen||d.webkitRequestFullscreen;
-    if(!req||!(document.fullscreenEnabled||document.webkitFullscreenEnabled)){aviso();return;}
-    const p=req.call(d);
-    const lock=()=>{try{screen.orientation.lock('landscape').catch(()=>{});}catch(_){}};
-    if(p&&p.then)p.then(lock).catch(aviso);else lock();
-  }catch(_){aviso();}
-});
-})();
-</script>
-<script>
-// ajusta o jogo ao tamanho real visível sempre que o celular gira
-(()=>{
-const w=document.getElementById('wrap'),B=document.body;
+const w=document.getElementById('wrap'),B=document.body,b=document.getElementById('fs'),d=document.documentElement;
+const nativa=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const podeNativa=!!(d.requestFullscreen||d.webkitRequestFullscreen)&&(document.fullscreenEnabled||document.webkitFullscreenEnabled);
 function fit(){
-  const W=window.innerWidth,H=window.innerHeight,rot=B.classList.contains('cheia')&&H>W;
-  window.scrollTo(0,0);
-  w.style.position='fixed';
-  w.style.top='0';
-  w.style.left=rot?W+'px':'0';
-  w.style.width=(rot?H:W)+'px';
-  w.style.height=(rot?W:H)+'px';
+  if(!B.classList.contains('cheia')){['position','top','left','width','height'].forEach(k=>w.style[k]='');B.classList.remove('gira');return;}
+  const W=innerWidth,H=innerHeight,rot=H>W;
+  B.classList.toggle('gira',rot);scrollTo(0,0);
+  w.style.top='0';w.style.left=rot?W+'px':'0';
+  w.style.width=(rot?H:W)+'px';w.style.height=(rot?W:H)+'px';
 }
 const depois=()=>{fit();[100,350,800].forEach(t=>setTimeout(fit,t));};
-addEventListener('resize',depois);
-addEventListener('orientationchange',depois);
+addEventListener('resize',depois);addEventListener('orientationchange',depois);
 if(window.visualViewport)visualViewport.addEventListener('resize',depois);
-new MutationObserver(fit).observe(B,{attributes:true,attributeFilter:['class']});
-fit();
+function sair(){B.classList.remove('cheia');fit();}
+b.addEventListener('click',e=>{
+  e.preventDefault();b.blur();
+  if(window.top!==window){window.open('https://andrelscorreia.github.io/pixel-run/','_blank');return;}   // dentro do Google Sites: abre em outra aba
+  if(nativa()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return;}
+  if(B.classList.contains('cheia')){sair();return;}
+  if(podeNativa){
+    try{
+      const p=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);
+      const lock=()=>{try{screen.orientation.lock('landscape').catch(()=>{});}catch(_){}};
+      if(p&&p.then){p.then(lock).catch(()=>{B.classList.add('cheia');depois();});}else lock();
+      return;
+    }catch(_){}
+  }
+  B.classList.add('cheia');depois();   // iPhone: ocupa a janela inteira, sem avisos
+});
+['fullscreenchange','webkitfullscreenchange'].forEach(n=>document.addEventListener(n,depois));
 })();
 </script>
 </body>
