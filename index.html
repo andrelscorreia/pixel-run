@@ -2,43 +2,58 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Pixel Run</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Pixel Run - Canto do Sossego</title>
 <style>
-html,body{margin:0;height:100%;background:#0b0b14;overflow:hidden;font-family:monospace}
-#wrap{display:flex;flex-direction:column;height:100%;align-items:center;justify-content:center}
-canvas{flex:1;min-height:0;width:100%;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;outline:none;touch-action:none}
-#touch{display:none;width:100%;justify-content:space-between;padding:6px 10px;box-sizing:border-box}
-#touch .g{display:flex;gap:5px}
-#touch button{width:42px;height:48px;padding:0;font-size:22px;border:2px solid #fff6;border-radius:10px;background:#ffffff22;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
-#wrap{position:relative;width:100%;max-width:177.78vh;aspect-ratio:16/9;height:auto;margin:0 auto}
-canvas{position:absolute;left:0;top:0;width:100%;height:100%}
-#touch{position:absolute;left:0;bottom:0;padding:1.5%;opacity:.65;pointer-events:none}
-#touch .g{gap:1vw}
-#touch button{pointer-events:auto;width:9vw;max-width:48px;height:9vw;max-height:48px;font-size:min(4vw,22px)}
-#fs{position:absolute;right:1.5%;top:1.5%;width:max(34px,6vw);height:max(34px,6vw);max-width:52px;max-height:52px;padding:6px;box-sizing:border-box;border:1px solid #ffffff66;border-radius:8px;background:#00000066;cursor:pointer;z-index:5}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b0b14;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+body{display:flex;align-items:center;justify-content:center}
+#dev{--h:min(calc(100vh - 8px),calc(100vw * 2.05 - 8px));--h:min(calc(100dvh - 8px),calc(100vw * 2.05 - 8px));
+  position:relative;height:var(--h);width:calc(var(--h) / 2.05);font-size:calc(var(--h) / 100);
+  background:linear-gradient(160deg,#303034,#121214 45%,#1b1b1e);border-radius:4em;
+  box-shadow:0 0 0 .3em #000,0 1.5em 4em #000a,inset 0 .4em .8em #ffffff22}
+.bezel{position:absolute;left:3.2em;top:2.5em;width:42.4em;height:53em;border-radius:2em;
+  background:linear-gradient(#2a2b2f,#17181b);box-shadow:inset 0 .5em 1em #000,0 .2em .4em #ffffff18}
+#lcd{position:absolute;left:5.2em;top:5em;width:38.4em;height:48em;border-radius:.6em;display:block;image-rendering:pixelated;box-shadow:inset 0 0 1.5em #0006}
+.hinge{position:absolute;left:2em;top:57.5em;width:44.8em;height:3.6em;border-radius:2em;background:linear-gradient(#3a3a3f,#0c0c0e);box-shadow:0 .3em .6em #0008}
+.b{font-size:inherit;position:absolute;border-radius:50%;border:0;padding:0;cursor:pointer;touch-action:none;
+  background:radial-gradient(circle at 35% 30%,#ffe066,#f2b61c 60%,#b9800b);box-shadow:0 .6em 0 #6b4a05,0 .8em 1em #0009}
+.b.p{transform:translateY(.45em);box-shadow:0 .15em 0 #6b4a05}
+.sm{width:4.6em;height:4.6em}
+.dp{width:7em;height:7em}
+#rot{width:13em;height:13em}
+.l{position:absolute;width:10em;margin-left:-5em;text-align:center;pointer-events:none}
+.l span{color:#e8e8e8;font:bold 1.9em/1 Arial,sans-serif;letter-spacing:.06em}
+.brand{position:absolute;left:0;right:0;top:95.3em;text-align:center;pointer-events:none}
+.brand span{color:#c9c9cf;font:bold 2.1em/1 Arial,sans-serif;letter-spacing:.22em}
+#fs{position:fixed;right:6px;top:6px;width:34px;height:34px;padding:5px;border:1px solid #ffffff66;border-radius:8px;background:#000a;cursor:pointer;z-index:9;display:none}
 #fs svg{width:100%;height:100%;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-#touch{padding:1.5%}
-#touch .g{gap:1.2vw}
-#touch button{width:12vw;max-width:76px;height:12vw;max-height:76px;font-size:min(5.5vw,32px);border-radius:14px}
-body.cheia #wrap{position:fixed;max-width:none;aspect-ratio:auto;margin:0;transform-origin:0 0}
-body.cheia.gira #wrap{transform:rotate(90deg)}
 </style>
 </head>
 <body>
-<div id="wrap">
-  <canvas id="c" width="384" height="208" tabindex="0"></canvas>
-  <div id="touch">
-    <div class="g"><button id="bl">&#9664;</button><button id="br">&#9654;</button></div>
-    <div class="g"><button id="bd" title="Montar ou descer">&#9660;</button><button id="bf" title="Atirar">X</button><button id="bj">&#9650;</button><button id="bp" title="Pausa">II</button><button id="bm" title="Som">&#9834;</button></div>
-  </div>
-  <button id="fs" tabindex="-1" title="Tela cheia" aria-label="Tela cheia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+<div id="dev">
+  <div class="bezel"></div>
+  <canvas id="lcd" width="256" height="320"></canvas>
+  <div class="hinge"></div>
+  <button class="b sm" data-a="power" style="left:5.7em;top:63.5em" aria-label="Liga e desliga"></button><div class="l" style="left:8em;top:69.5em"><span>ON/OFF</span></div>
+  <button class="b sm" data-a="pause" style="left:16.7em;top:63.5em" aria-label="Pausa"></button><div class="l" style="left:19em;top:69.5em"><span>PAUSA</span></div>
+  <button class="b sm" data-a="sound" style="left:27.7em;top:63.5em" aria-label="Som"></button><div class="l" style="left:30em;top:69.5em"><span>SOM</span></div>
+  <button class="b sm" data-a="reset" style="left:38.7em;top:63.5em" aria-label="Reiniciar"></button><div class="l" style="left:41em;top:69.5em"><span>RESET</span></div>
+  <button class="b dp" data-a="drop" style="left:10.5em;top:72.5em" aria-label="Atirar"></button>
+  <button class="b dp" data-a="left" style="left:3em;top:79.5em" aria-label="Esquerda"></button>
+  <button class="b dp" data-a="right" style="left:18em;top:79.5em" aria-label="Direita"></button>
+  <button class="b dp" data-a="down" style="left:10.5em;top:86.5em" aria-label="Montar ou descer"></button>
+  <button class="b" id="rot" data-a="rot" style="left:30.5em;top:77em" aria-label="Pular"></button>
+  <div class="l" style="left:37em;top:91em"><span>PULAR</span></div>
+  <div class="brand"><span>CANTO DO SOSSEGO</span></div>
 </div>
+<button id="fs" tabindex="-1" title="Tela cheia" aria-label="Tela cheia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 <script>
+
 (()=>{
 "use strict";
-const TS=16,COLS=24,ROWS=13,W=COLS*TS,H=ROWS*TS,PW=10,PH=14;
-const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const TS=16,COLS=16,ROWS=13,W=COLS*TS,H=ROWS*TS,PW=10,PH=14,DY=112,UY=56,SH=320;
+const cv=document.getElementById('lcd'),ctx=cv.getContext('2d');
 ctx.imageSmoothingEnabled=false;
 
 /* ---------- aleatório com semente ---------- */
@@ -51,7 +66,7 @@ let mount=null,items=[],shots=[],plats=[],nextMount=45,msg='',msgT=0;
 let state='menu',players=[],cols={},gen={x:0,g:10},coins=[],enemies=[],particles=[];
 let camX=0,maxX=0,frame=0,best=0,paused=false,muted=false,endT=0,overAge=0,newRec=false;
 try{best=+localStorage.getItem('pixelrun_best')||0}catch(e){}
-const keys={},touch={l:0,r:0,j:0};
+const keys={},touch={l:0,r:0,j:0};let off=false;
 
 /* ---------- som ---------- */
 let ac=null;
@@ -457,21 +472,21 @@ function btn(x,y,w,h,a){
   ctx.strokeStyle='#fde047';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,w-1,h-1);
   txt(a,x+w/2,y+17,'#fff','center',10);
 }
-function render(){
+function renderGame(){
   const B=biome();
-  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,B.top);g.addColorStop(1,B.bot);
-  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  const g=ctx.createLinearGradient(0,-DY,0,H);g.addColorStop(0,B.top);g.addColorStop(1,B.bot);
+  ctx.fillStyle=g;ctx.fillRect(0,-DY,W,H+DY);
   if(B.star>0){
     ctx.fillStyle='#fff';
     for(let k=0;k<45;k++){
       ctx.globalAlpha=B.star*(((k+(frame>>5))%3)?1:.4);
-      ctx.fillRect(Math.floor(((k*97-camX*.03)%W+W)%W),(k*53)%120,1,1);
+      ctx.fillRect(Math.floor(((k*97-camX*.03)%W+W)%W),(k*53)%(120+DY)-DY,1,1);
     }
     ctx.globalAlpha=1;
   }
   ctx.globalAlpha=.9-.65*B.star;ctx.fillStyle='#fff';
   for(let i=0;i<8;i++){
-    const x=Math.floor(((i*130+(i*53%40)-camX*.2)%1040+1040)%1040)-100,y=16+(i*37%56);
+    const x=Math.floor(((i*130+(i*53%40)-camX*.2)%1040+1040)%1040)-100,y=16-DY+(i*37%(56+DY));
     ctx.fillRect(x,y+6,34,8);ctx.fillRect(x+6,y+2,22,6);ctx.fillRect(x+2,y+10,30,6);
   }
   ctx.globalAlpha=1;
@@ -494,14 +509,14 @@ function render(){
   for(const p of players)drawPlayer(p);
   for(const q of particles){ctx.globalAlpha=q.l/30;ctx.fillStyle=q.c;ctx.fillRect(Math.floor(q.x-camX),Math.floor(q.y),2,2);}
   ctx.globalAlpha=1;
-
+  ctx.translate(0,-DY);
   if(state==='menu'){
-    ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,0,W,SH);ctx.translate(0,UY);
     txt('PIXEL RUN',W/2,62,'#fde047','center',30);
     txt('corrida infinita',W/2,80,'#fff','center',9);
-    btn(112,108,160,26,'JOGAR [ENTER]');
-    txt('Setas ou WASD (pular: \u2191 / W / Espa\u00e7o) | No celular: use os botoes',W/2,152,'#fff','center',8);
-    txt('\u2193/S monta e desce   X atira   P pausa   M som',W/2,170,'#ddd','center',8);
+    btn(W/2-80,108,160,26,'JOGAR [PULAR]');
+    txt('< > move   PULAR pula   CIMA atira',W/2,152,'#fff','center',8);
+    txt('BAIXO monta/desce   P pausa   M som',W/2,170,'#ddd','center',8);
     txt('Recorde: '+pad(best),W/2,194,'#fde68a','center',8);
     return;
   }
@@ -515,12 +530,12 @@ function render(){
   }
   if(msgT>0)txt(msg,W/2,42,'#fff','center',10);
   if(paused){
-    ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);
-    txt('PAUSADO',W/2,100,'#fff','center',22);
-    txt('P ou clique para continuar',W/2,120,'#ddd','center',9);
+    ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,SH);
+    txt('PAUSADO',W/2,UY+100,'#fff','center',22);
+    txt('P ou clique para continuar',W/2,UY+120,'#ddd','center',9);
   }
   if(state==='over'){
-    ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(0,0,W,SH);ctx.translate(0,UY);
     txt('FIM DE JOGO',W/2,78,'#f87171','center',24);
     txt('Pontos: '+pad(t),W/2,102,'#fff','center',11);
     txt(newRec?'NOVO RECORDE!':'Recorde: '+pad(best),W/2,120,'#fde68a','center',11);
@@ -554,17 +569,31 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{keys[e.code]=false;});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;for(const k in touch)touch[k]=0;if(state==='play')paused=true;});
 
-if('ontouchstart' in window||navigator.maxTouchPoints>0)document.getElementById('touch').style.display='flex';
-function bindBtn(id,k){
-  const b=document.getElementById(id);
-  const on=e=>{e.preventDefault();audio();touch[k]=1;};
-  const off=e=>{e.preventDefault();touch[k]=0;};
-  b.addEventListener('pointerdown',on);
-  ['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,off));
+/* ---------- botões do console ---------- */
+const OY=136,INKC='#1b2412',LCDC='#a9b793',MAP={left:'l',right:'r',rot:'j',drop:'f',down:'d'};
+function render(){
+  if(off){ctx.fillStyle='#8c9879';ctx.fillRect(0,0,W,SH);return;}
+  ctx.save();ctx.translate(0,DY);renderGame();ctx.restore();
 }
-bindBtn('bl','l');bindBtn('br','r');bindBtn('bj','j');bindBtn('bd','d');bindBtn('bf','f');
-document.getElementById('bp').addEventListener('click',()=>{if(state==='play')paused=!paused;});
-document.getElementById('bm').addEventListener('click',()=>{muted=!muted;});
+function press(a){
+  audio();
+  if(a==='power'){off=!off;return false;}
+  if(off)return false;
+  if(a==='reset'){toMenu();paused=false;return false;}
+  if(a==='sound'){muted=!muted;return false;}
+  if(a==='pause'){if(state==='play')paused=!paused;return false;}
+  if(state==='menu'){if(a==='rot')startGame();return false;}
+  if(state==='over'){if(overAge>60&&a==='rot')startGame();return false;}
+  if(paused){if(a==='rot')paused=false;return false;}
+  return true;
+}
+document.querySelectorAll('.b').forEach(el=>{
+  const a=el.dataset.a,k=MAP[a];
+  el.addEventListener('pointerdown',e=>{e.preventDefault();el.classList.add('p');try{el.setPointerCapture(e.pointerId);}catch(_){}if(press(a)&&k)touch[k]=1;});
+  const up=e=>{el.classList.remove('p');if(k)touch[k]=0;};
+  ['pointerup','pointercancel','lostpointercapture'].forEach(n=>el.addEventListener(n,up));
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+});
 
 /* ---------- laço principal (60 quadros/s fixos) ---------- */
 newWorld();
@@ -572,44 +601,24 @@ let last=0,acc=0;
 function loop(t){
   requestAnimationFrame(loop);
   const dt=Math.min(100,t-last);last=t;acc+=dt;
-  while(acc>=1000/60){acc-=1000/60;step();}
+  while(acc>=1000/60){acc-=1000/60;if(!off)step();}
   render();
 }
 requestAnimationFrame(loop);
-})();
-</script>
-<script>
-(()=>{
-const w=document.getElementById('wrap'),B=document.body,b=document.getElementById('fs'),d=document.documentElement;
-const nativa=()=>document.fullscreenElement||document.webkitFullscreenElement;
-const podeNativa=!!(d.requestFullscreen||d.webkitRequestFullscreen)&&(document.fullscreenEnabled||document.webkitFullscreenEnabled);
-function fit(){
-  if(!B.classList.contains('cheia')){['position','top','left','width','height'].forEach(k=>w.style[k]='');B.classList.remove('gira');return;}
-  const W=innerWidth,H=innerHeight,rot=H>W;
-  B.classList.toggle('gira',rot);scrollTo(0,0);
-  w.style.top='0';w.style.left=rot?W+'px':'0';
-  w.style.width=(rot?H:W)+'px';w.style.height=(rot?W:H)+'px';
-}
-const depois=()=>{fit();[100,350,800].forEach(t=>setTimeout(fit,t));};
-addEventListener('resize',depois);addEventListener('orientationchange',depois);
-if(window.visualViewport)visualViewport.addEventListener('resize',depois);
-function sair(){B.classList.remove('cheia');fit();}
-b.addEventListener('click',e=>{
-  e.preventDefault();b.blur();
-  if(window.top!==window){window.open('https://andrelscorreia.github.io/pixel-run/','_blank');return;}   // dentro do Google Sites: abre em outra aba
-  if(nativa()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return;}
-  if(B.classList.contains('cheia')){sair();return;}
-  if(podeNativa){
-    try{
-      const p=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);
-      const lock=()=>{try{screen.orientation.lock('landscape').catch(()=>{});}catch(_){}};
-      if(p&&p.then){p.then(lock).catch(()=>{B.classList.add('cheia');depois();});}else lock();
-      return;
-    }catch(_){}
-  }
-  B.classList.add('cheia');depois();   // iPhone: ocupa a janela inteira, sem avisos
+
+/* ---------- tela cheia ---------- */
+const fs=document.getElementById('fs'),de=document.documentElement;
+const emFrame=window.top!==window;
+const nativa=!!(de.requestFullscreen||de.webkitRequestFullscreen)&&(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+if(nativa||emFrame)fs.style.display='block';
+fs.addEventListener('click',e=>{
+  e.preventDefault();fs.blur();
+  if(emFrame){window.open(location.href,'_blank');return;}
+  try{
+    if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);}
+    else{const p=(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(p&&p.catch)p.catch(()=>{});}
+  }catch(_){}
 });
-['fullscreenchange','webkitfullscreenchange'].forEach(n=>document.addEventListener(n,depois));
 })();
 </script>
 </body>
