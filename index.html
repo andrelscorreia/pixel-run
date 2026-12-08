@@ -3,15 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Pixel Run - Canto do Sossego</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b0b14">
+<title>Pixel Run Celular - Canto do Sossego</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#0b0b14;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-body{display:flex;align-items:center;justify-content:center}
+body{display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
 #dev{--h:min(calc(100vh - 8px),calc(100vw * 2.05 - 8px));--h:min(calc(100dvh - 8px),calc(100vw * 2.05 - 8px));
   position:relative;height:var(--h);width:calc(var(--h) / 2.05);font-size:calc(var(--h) / 100);
   background:linear-gradient(160deg,#303034,#121214 45%,#1b1b1e);border-radius:4em;
-  box-shadow:0 0 0 .3em #000,0 1.5em 4em #000a,inset 0 .4em .8em #ffffff22}
+  box-shadow:0 0 0 .3em #000,0 1.5em 4em #000a,inset 0 .4em .8em #ffffff22;
+  transition:border-radius .2s ease}
+body.cheia #dev{--h:min(100vh,calc(100vw * 2.05));--h:min(100dvh,calc(100vw * 2.05));border-radius:1.4em;box-shadow:none}
 .bezel{position:absolute;left:3.2em;top:2.5em;width:42.4em;height:53em;border-radius:2em;
   background:linear-gradient(#2a2b2f,#17181b);box-shadow:inset 0 .5em 1em #000,0 .2em .4em #ffffff18}
 #lcd{position:absolute;left:5.2em;top:5em;width:38.4em;height:48em;border-radius:.6em;display:block;image-rendering:pixelated;box-shadow:inset 0 0 1.5em #0006}
@@ -26,8 +32,12 @@ body{display:flex;align-items:center;justify-content:center}
 .l span{color:#e8e8e8;font:bold 1.9em/1 Arial,sans-serif;letter-spacing:.06em}
 .brand{position:absolute;left:0;right:0;top:95.3em;text-align:center;pointer-events:none}
 .brand span{color:#c9c9cf;font:bold 2.1em/1 Arial,sans-serif;letter-spacing:.22em}
-#fs{position:fixed;right:6px;top:6px;width:34px;height:34px;padding:5px;border:1px solid #ffffff66;border-radius:8px;background:#000a;cursor:pointer;z-index:9;display:none}
-#fs svg{width:100%;height:100%;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#fs{position:fixed;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));height:36px;padding:0 10px;gap:6px;border:1px solid #ffffff55;border-radius:10px;background:#0d1527d9;color:#f8fafc;font:700 12px/1 system-ui,sans-serif;cursor:pointer;z-index:20;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);box-shadow:0 4px 12px #0008}
+#fs:active{transform:scale(.96)}
+#fs svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+#ios-tip{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(340px,calc(100vw - 24px));background:#111827f2;border:1px solid #facc1588;border-radius:12px;padding:10px 32px 10px 12px;color:#f8fafc;font:600 12px/1.4 system-ui,sans-serif;z-index:30;box-shadow:0 10px 28px #000b;display:none}
+#ios-tip b{color:#fde047}
+#ios-tip-close{position:absolute;right:6px;top:6px;width:22px;height:22px;border:0;border-radius:6px;background:#ffffff1a;color:#fff;font:700 14px/1 system-ui,sans-serif;cursor:pointer}
 </style>
 </head>
 <body>
@@ -47,7 +57,14 @@ body{display:flex;align-items:center;justify-content:center}
   <div class="l" style="left:37em;top:91em"><span>PULAR</span></div>
   <div class="brand"><span>CANTO DO SOSSEGO</span></div>
 </div>
-<button id="fs" tabindex="-1" title="Tela cheia" aria-label="Tela cheia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+<button id="fs" type="button" tabindex="-1" title="Tela cheia" aria-label="Tela cheia">
+  <svg id="fs-ico" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+  <span id="fs-lbl">Tela Cheia</span>
+</button>
+<div id="ios-tip" role="status">
+  <button id="ios-tip-close" type="button" aria-label="Fechar aviso">×</button>
+  Modo expandido! No <b>iPhone</b>, para esconder a barra do Safari 100%, toque em <b>Compartilhar (↑)</b> e escolha <b>Adicionar à Tela de Início</b>.
+</div>
 <script>
 
 (()=>{
@@ -570,7 +587,7 @@ addEventListener('keyup',e=>{keys[e.code]=false;});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;for(const k in touch)touch[k]=0;if(state==='play')paused=true;});
 
 /* ---------- botões do console ---------- */
-const OY=136,INKC='#1b2412',LCDC='#a9b793',MAP={left:'l',right:'r',rot:'j',drop:'f',down:'d'};
+const MAP={left:'l',right:'r',rot:'j',drop:'f',down:'d'};
 function render(){
   if(off){ctx.fillStyle='#8c9879';ctx.fillRect(0,0,W,SH);return;}
   ctx.save();ctx.translate(0,DY);renderGame();ctx.restore();
@@ -606,19 +623,67 @@ function loop(t){
 }
 requestAnimationFrame(loop);
 
-/* ---------- tela cheia ---------- */
-const fs=document.getElementById('fs'),de=document.documentElement;
-const emFrame=window.top!==window;
-const nativa=!!(de.requestFullscreen||de.webkitRequestFullscreen)&&(document.fullscreenEnabled||document.webkitFullscreenEnabled);
-if(nativa||emFrame)fs.style.display='block';
-fs.addEventListener('click',e=>{
+/* ---------- tela cheia (Android, PC e fallback iOS Safari) ---------- */
+const fs=document.getElementById('fs'),fsIco=document.getElementById('fs-ico'),fsLbl=document.getElementById('fs-lbl');
+const iosTip=document.getElementById('ios-tip'),iosTipClose=document.getElementById('ios-tip-close');
+const de=document.documentElement;
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isStandalone=window.navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;
+let tipTimer=null;
+
+function getNativeFsEl(){
+  return document.fullscreenElement||document.webkitFullscreenElement||document.mozFullScreenElement||null;
+}
+function syncFsUI(){
+  const active=!!getNativeFsEl()||document.body.classList.contains('cheia');
+  fsLbl.textContent=active?'Sair':'Tela Cheia';
+  fsIco.innerHTML=active
+    ?'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>'
+    :'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>';
+}
+function showIosTip(){
+  iosTip.style.display='block';
+  clearTimeout(tipTimer);
+  tipTimer=setTimeout(()=>{iosTip.style.display='none';},5000);
+}
+iosTipClose.addEventListener('click',()=>{iosTip.style.display='none';clearTimeout(tipTimer);});
+
+fs.addEventListener('click',async e=>{
   e.preventDefault();fs.blur();
-  if(emFrame){window.open(location.href,'_blank');return;}
-  try{
-    if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);}
-    else{const p=(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(p&&p.catch)p.catch(()=>{});}
-  }catch(_){}
+  const nativeEl=getNativeFsEl();
+  if(nativeEl){
+    const ex=document.exitFullscreen||document.webkitExitFullscreen||document.mozCancelFullScreen;
+    if(ex){try{await ex.call(document);}catch(_){}}
+    document.body.classList.remove('cheia');
+    syncFsUI();
+    return;
+  }
+
+  const req=de.requestFullscreen||de.webkitRequestFullscreen||de.mozRequestFullScreen;
+  if(req&&!isIOS){
+    try{
+      await req.call(de);
+      document.body.classList.add('cheia');
+      syncFsUI();
+      return;
+    }catch(_){/* fallback abaixo se navegador ou iframe bloquear */}
+  }
+
+  const entering=!document.body.classList.contains('cheia');
+  document.body.classList.toggle('cheia',entering);
+  try{window.scrollTo(0,1);}catch(_){}
+  if(entering&&isIOS&&!isStandalone)showIosTip();
+  else iosTip.style.display='none';
+  syncFsUI();
 });
+
+['fullscreenchange','webkitfullscreenchange','mozfullscreenchange'].forEach(ev=>{
+  document.addEventListener(ev,()=>{
+    if(!getNativeFsEl())document.body.classList.remove('cheia');
+    syncFsUI();
+  });
+});
+syncFsUI();
 })();
 </script>
 </body>
